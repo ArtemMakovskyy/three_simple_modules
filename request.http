@@ -1,0 +1,11 @@
+### Проверка модуля Application
+GET http://localhost:8080/application/test
+Accept: text/plain
+
+### Проверка модуля Notification Service
+GET http://localhost:8080/notification/test
+Accept: text/plain
+
+### Проверка модуля Common
+GET http://localhost:8080/common/test
+Accept: text/plain

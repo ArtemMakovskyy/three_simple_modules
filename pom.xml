@@ -12,6 +12,7 @@
     <modules>
         <module>application</module>
         <module>notification-service</module>
+        <module>common-module</module>
     </modules>
 
     <properties>

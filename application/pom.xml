@@ -16,6 +16,11 @@
     <dependencies>
         <dependency>
             <groupId>com.store</groupId>
+            <artifactId>common-module</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.store</groupId>
             <artifactId>notification-service</artifactId>
             <version>${project.version}</version>
         </dependency>

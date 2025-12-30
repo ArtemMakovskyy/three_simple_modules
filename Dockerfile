@@ -6,6 +6,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY application/pom.xml application/
 COPY notification-service/pom.xml notification-service/
+COPY common-module/pom.xml common-module/
 
 # Скачиваем зависимости (этот слой закешируется, если pom-файлы не менялись)
 RUN mvn dependency:go-offline -B
@@ -13,6 +14,7 @@ RUN mvn dependency:go-offline -B
 # 2. Копируем исходный код
 COPY application/src application/src/
 COPY notification-service/src notification-service/src
+COPY common-module/src common-module/src
 
 # Сборка проекта (пропускаем тесты для ускорения)
 RUN mvn clean package -DskipTests
