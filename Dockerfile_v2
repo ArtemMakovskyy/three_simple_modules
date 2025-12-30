@@ -1,0 +1,58 @@
+# ---------- Stage 1: Build with Maven ----------
+FROM maven:3.9.5-eclipse-temurin-21 AS build
+WORKDIR /app
+
+# 1. Копируем POM-файлы для кэширования зависимостей
+COPY pom.xml .
+COPY application/pom.xml application/
+COPY notification-service/pom.xml notification-service/
+COPY common-module/pom.xml common-module/
+
+# Скачиваем зависимости (этот слой закешируется и не будет перекачиваться при изменении кода)
+RUN mvn dependency:go-offline -B
+
+# 2. Копируем исходный код и собираем проект
+COPY . .
+RUN mvn clean package -DskipTests
+
+# ---------- Stage 2: Extract Layers & Custom JRE ----------
+FROM eclipse-temurin:21-jdk-alpine AS app-build
+WORKDIR /opt/app
+
+# Берем JAR именно из модуля application (твой главный модуль)
+COPY --from=build /app/application/target/*.jar app.jar
+
+# Распаковываем на слои Spring Boot
+RUN java -Djarmode=layertools -jar app.jar extract
+
+# Собираем минимальную JRE для Java 21
+RUN "$JAVA_HOME/bin/jlink" \
+    --add-modules ALL-MODULE-PATH \
+    --strip-debug --no-man-pages --no-header-files \
+    --compress=2 --output /opt/jdk
+
+# ---------- Stage 3: Runtime ----------
+FROM alpine:3.18
+ENV JAVA_HOME=/opt/jdk
+ENV PATH="$JAVA_HOME/bin:$PATH"
+
+# Добавляем пользователя для безопасности
+RUN apk add --no-cache bash \
+ && addgroup -g 1000 spring-app \
+ && adduser -D -u 1000 -G spring-app spring-app
+
+WORKDIR /app
+
+# Копируем JRE
+COPY --from=app-build /opt/jdk "$JAVA_HOME"
+
+# Копируем слои приложения (порядок важен для кэширования)
+COPY --from=app-build /opt/app/dependencies/ ./
+COPY --from=app-build /opt/app/spring-boot-loader/ ./
+COPY --from=app-build /opt/app/snapshot-dependencies/ ./
+COPY --from=app-build /opt/app/application/ ./
+
+USER spring-app
+
+# Запуск через Launcher Spring Boot (самый быстрый и правильный способ для слоев)
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
