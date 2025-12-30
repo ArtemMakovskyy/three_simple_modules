@@ -5,12 +5,14 @@ WORKDIR /app
 # 1. Копируем родительский pom.xml и pom-файлы модулей для кеширования зависимостей
 COPY pom.xml .
 COPY application/pom.xml application/
+COPY notification-service/pom.xml notification-service/
 
 # Скачиваем зависимости (этот слой закешируется, если pom-файлы не менялись)
 RUN mvn dependency:go-offline -B
 
 # 2. Копируем исходный код
 COPY application/src application/src/
+COPY notification-service/src notification-service/src
 
 # Сборка проекта (пропускаем тесты для ускорения)
 RUN mvn clean package -DskipTests

@@ -3,7 +3,7 @@ package com.store.application;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.store")
 public class Application {
 
     public static void main(String[] args) {
